@@ -247,9 +247,6 @@ export default function LessonReaderModal({
           <span className="hidden sm:inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-100/70 text-orange-800 border border-orange-200/60">
             {lesson.topic}
           </span>
-          <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60">
-            {lesson.level}
-          </span>
           <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">
             {isFlashcardDeck ? `🎴 ${lesson.flashcards.length} Cards` : `⏱️ ${lesson.readingTime}`}
           </span>

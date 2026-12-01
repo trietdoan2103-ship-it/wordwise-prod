@@ -13,12 +13,11 @@ import {
 } from "@/components/layout/BackgroundMusicPlayer";
 import { renewableEnergyLessons } from "@/data/lessons";
 import type { Lesson, LibraryFilterTab } from "@/types/curriculum";
-import type { DbVideo, VideoDomain, VideoLevel } from "@/types/database";
+import type { DbVideo, VideoDomain } from "@/types/database";
 import VideoImmersionPanel from "@/components/library/VideoImmersionPanel";
 import {
   DEFAULT_STEM_VIDEOS,
   VIDEO_DOMAINS,
-  VIDEO_LEVELS,
   getCompletedVideoIds,
   normalizeVideo,
 } from "@/data/videos";
@@ -71,7 +70,6 @@ export default function LearningLibraryView({
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [activeVideo, setActiveVideo] = useState<DbVideo | null>(null);
-  const [levelFilter, setLevelFilter] = useState<"All" | VideoLevel>("All");
   const [domainFilter, setDomainFilter] = useState<"All" | VideoDomain>("All");
   const [completedVideoIds, setCompletedVideoIds] = useState<string[]>([]);
 
@@ -80,9 +78,7 @@ export default function LearningLibraryView({
   }, []);
 
   const filteredVideos = videos.filter(
-    (v) =>
-      (levelFilter === "All" || v.level === levelFilter) &&
-      (domainFilter === "All" || v.domain === domainFilter)
+    (v) => domainFilter === "All" || v.domain === domainFilter
   );
 
   const loadVideos = useCallback(async () => {
@@ -322,51 +318,30 @@ export default function LearningLibraryView({
           {activeTab === "videos" ? (
             /* Video Lessons Grid */
             <div className="flex flex-col gap-4" role="tabpanel" aria-label="Video Lessons">
-              {/* Level & Domain filter pills */}
-              <div className="flex flex-col gap-2 rounded-2xl border border-orange-200/80 bg-white/80 p-3.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-16 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Level
-                  </span>
-                  {(["All", ...VIDEO_LEVELS] as const).map((lv) => (
-                    <button
-                      key={lv}
-                      type="button"
-                      onClick={() => setLevelFilter(lv)}
-                      className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition ${
-                        levelFilter === lv
-                          ? "border-orange-500 bg-orange-500 text-white"
-                          : "border-orange-200 bg-white text-slate-700 hover:bg-orange-50"
-                      }`}
-                    >
-                      {lv}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-16 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Domain
-                  </span>
-                  {(["All", ...VIDEO_DOMAINS] as const).map((dm) => (
-                    <button
-                      key={dm}
-                      type="button"
-                      onClick={() => setDomainFilter(dm)}
-                      className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition ${
-                        domainFilter === dm
-                          ? "border-amber-500 bg-amber-500 text-white"
-                          : "border-amber-200 bg-white text-slate-700 hover:bg-amber-50"
-                      }`}
-                    >
-                      {dm}
-                    </button>
-                  ))}
-                </div>
+              {/* Domain filter pills */}
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-orange-200/80 bg-white/80 p-3.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                  Domain
+                </span>
+                {(["All", ...VIDEO_DOMAINS] as const).map((dm) => (
+                  <button
+                    key={dm}
+                    type="button"
+                    onClick={() => setDomainFilter(dm)}
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition ${
+                      domainFilter === dm
+                        ? "border-amber-500 bg-amber-500 text-white"
+                        : "border-amber-200 bg-white text-slate-700 hover:bg-amber-50"
+                    }`}
+                  >
+                    {dm}
+                  </button>
+                ))}
               </div>
 
               {filteredVideos.length === 0 && (
                 <p className="rounded-2xl border border-dashed border-orange-200 bg-white/60 p-6 text-center text-sm text-slate-500">
-                  No videos match these filters yet. Try another level or domain.
+                  No videos match this domain yet. Try another domain.
                 </p>
               )}
 
@@ -418,11 +393,6 @@ export default function LearningLibraryView({
                         <span className="library-card-topic-tag">
                           {video.category || "STEM"}
                         </span>
-                        {video.level && (
-                          <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-extrabold text-sky-800">
-                            {video.level}
-                          </span>
-                        )}
                         {video.domain && (
                           <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800">
                             {video.domain}
@@ -492,14 +462,13 @@ export default function LearningLibraryView({
                         </span>
                         <span className="library-card-topic-tag">{lesson.topic}</span>
                       </div>
-                      <div className="library-card-status-tags">
-                        <span className="library-card-level-tag">{lesson.level}</span>
-                        {isCompleted && (
+                      {isCompleted && (
+                        <div className="library-card-status-tags">
                           <span className="library-badge-completed" aria-label="Completed">
                             ✓ Completed
                           </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
 
                     <h2
@@ -586,11 +555,6 @@ export default function LearningLibraryView({
                 <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
                   ⏱️ {activeVideo.duration_label || "10 mins"}
                 </span>
-                {activeVideo.level && (
-                  <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-300">
-                    {activeVideo.level}
-                  </span>
-                )}
                 {activeVideo.domain && (
                   <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
                     {activeVideo.domain}
